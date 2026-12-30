@@ -237,4 +237,23 @@ Java_micropolis_port_MicropolisNative_pollEvent(JNIEnv *env, jobject, jlong h, j
     return JNI_TRUE;
 }
 
+
+JNIEXPORT void JNICALL
+Java_micropolis_port_MicropolisNative_repelMonster(JNIEnv *, jobject, jlong h) {
+    micropolis_repel_monster(reinterpret_cast<MicropolisEngine *>(h));
+}
+
+JNIEXPORT void JNICALL
+Java_micropolis_port_MicropolisNative_getScenario(JNIEnv *env, jobject, jlong h, jintArray dst) {
+    int v[5] = {0, 0, 0, 0, 0};
+    micropolis_get_scenario(reinterpret_cast<MicropolisEngine *>(h), v);
+    env->SetIntArrayRegion(dst, 0, 5, reinterpret_cast<const jint *>(v));
+}
+
+JNIEXPORT void JNICALL
+Java_micropolis_port_MicropolisNative_setScenario(JNIEnv *env, jobject, jlong h, jintArray src) {
+    jint v[5] = {0, 0, 0, 0, 0};
+    env->GetIntArrayRegion(src, 0, 5, v);
+    micropolis_set_scenario(reinterpret_cast<MicropolisEngine *>(h), reinterpret_cast<const int *>(v));
+}
 } /* extern "C" */
