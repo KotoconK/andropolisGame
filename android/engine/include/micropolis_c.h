@@ -314,6 +314,14 @@ int micropolis_load_scenario(MicropolisEngine *e, int scenario, const char *path
  */
 void micropolis_set_terrain(MicropolisEngine *e, int trees, int lakes, int river, int island);
 
+/* Send the monster away (police, app side). No-op when there is none. */
+void micropolis_repel_monster(MicropolisEngine *e);
+
+/* Scenario rules are not stored in a .cty. out / in are 5 ints:
+ * {scenario, disaster_event, disaster_wait, score_type, score_wait}. */
+void micropolis_get_scenario(const MicropolisEngine *e, int *out);
+void micropolis_set_scenario(MicropolisEngine *e, const int *in);
+
 #ifdef __cplusplus
 }
 #endif
