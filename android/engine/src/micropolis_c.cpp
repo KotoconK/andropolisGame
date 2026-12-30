@@ -405,6 +405,32 @@ int micropolis_copy_sprites(const MicropolisEngine *e, int *out, int max) {
     return n;
 }
 
+void micropolis_repel_monster(MicropolisEngine *e) {
+    if (!e) return;
+    for (SimSprite *s = e->sim->spriteList; s; s = s->next) {
+        if (s->type == SPRITE_MONSTER) s->frame = 0;    // 0 = inactive
+    }
+}
+
+void micropolis_get_scenario(const MicropolisEngine *e, int *out) {
+    if (!e || !out) return;
+    out[0] = int(e->sim->scenario);
+    out[1] = int(e->sim->disasterEvent);
+    out[2] = e->sim->disasterWait;
+    out[3] = int(e->sim->scoreType);
+    out[4] = e->sim->scoreWait;
+}
+
+void micropolis_set_scenario(MicropolisEngine *e, const int *in) {
+    if (!e || !in || in[0] < 0 || in[0] >= SC_COUNT) return;
+    if (in[1] < 0 || in[1] >= SC_COUNT || in[3] < 0 || in[3] >= SC_COUNT) return;
+    e->sim->scenario = Scenario(in[0]);
+    e->sim->disasterEvent = Scenario(in[1]);
+    e->sim->disasterWait = short(in[2]);
+    e->sim->scoreType = Scenario(in[3]);
+    e->sim->scoreWait = short(in[4]);
+}
+
 long long micropolis_get_rng(const MicropolisEngine *e) {
     return e ? (long long) e->sim->nextRandom : 0;
 }
