@@ -32,7 +32,7 @@ internal fun MainActivity.dp(v: Int) = (v * resources.displayMetrics.density).to
 internal fun MainActivity.styledDialog(
     title: String,
     rows: List<Pair<String, String>>,
-    actionLabel: String = "OK",
+    actionLabel: String = txt("OK", "Aceptar"),
     onAction: (() -> Unit)? = null,
     subtitle: String? = null
 ) {
@@ -261,7 +261,7 @@ internal fun MainActivity.buildToolCard(ti: ToolItem, sheet: com.google.android.
     })
     val cost = costOf(ti.value)
     card.addView(android.widget.TextView(this).apply {
-        text = if (ti.value == MOVE_TOOL) "Pan map" else if (cost == 0) "Free" else "$$cost"
+        text = if (ti.value == MOVE_TOOL) txt("Pan map", "Mover mapa") else if (cost == 0) txt("Free", "Gratis") else "$$cost"
         setTextColor(0xFFF5A623.toInt())
         textSize = 10f
         gravity = android.view.Gravity.CENTER

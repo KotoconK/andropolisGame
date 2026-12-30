@@ -40,7 +40,7 @@ internal fun MainActivity.showCityPanel() {
 }
 
 internal fun MainActivity.levelWord(v: Int) = when {
-    v < 26 -> "None"; v < 77 -> "Low"; v < 128 -> "Medium"; v < 191 -> "High"; else -> "Very high"
+    v < 26 -> txt("None", "Nada"); v < 77 -> txt("Low", "Bajo"); v < 128 -> txt("Medium", "Medio"); v < 191 -> txt("High", "Alto"); else -> txt("Very high", "Muy alto")
 }
 
 /** A labeled stat as a proportional coloured bar. v is 0..255. */
@@ -87,20 +87,20 @@ internal fun MainActivity.splitBar(vararg parts: Pair<Int, Int>, height: Int = 1
 internal fun MainActivity.citizenPoll(ev: IntArray, p: IntArray, np: Int): View = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     fun muted(t: String, size: Float) = TextView(this@citizenPoll).apply { text = t; setTextColor(0xFF7D8B99.toInt()); textSize = size }
-    addView(muted("What citizens say", 11f))
+    addView(muted(txt("What citizens say", "Qué dicen los ciudadanos"), 11f))
     addView(TextView(this@citizenPoll).apply {
-        text = "Is the mayor doing a good job?"; setTextColor(0xFFEEF2F6.toInt()); textSize = 14f; setPadding(0, dp(6), 0, 0) })
+        text = txt("Is the mayor doing a good job?", "¿Lo está haciendo bien el alcalde?"); setTextColor(0xFFEEF2F6.toInt()); textSize = 14f; setPadding(0, dp(6), 0, 0) })
     val yes = ev[6].coerceIn(0, 100)
     addView(splitBar(0xFF4CAF50.toInt() to yes, 0xFFE5533D.toInt() to 100 - yes))
     addView(LinearLayout(this@citizenPoll).apply {
         orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(2), 0, dp(10))
-        addView(TextView(this@citizenPoll).apply { text = "Yes $yes%"; setTextColor(0xFF4CAF50.toInt()); textSize = 12f
+        addView(TextView(this@citizenPoll).apply { text = txt("Yes", "Sí") + " $yes%"; setTextColor(0xFF4CAF50.toInt()); textSize = 12f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) })
-        addView(TextView(this@citizenPoll).apply { text = "No ${100 - yes}%"; setTextColor(0xFFE5533D.toInt()); textSize = 12f })
+        addView(TextView(this@citizenPoll).apply { text = txt("No", "No") + " ${100 - yes}%"; setTextColor(0xFFE5533D.toInt()); textSize = 12f })
     })
     addView(TextView(this@citizenPoll).apply {
-        text = "Worst problems"; setTextColor(0xFFEEF2F6.toInt()); textSize = 14f })
-    if (np == 0) addView(muted("No survey yet — check back after the next evaluation.", 13f).apply { setPadding(0, dp(6), 0, 0) })
+        text = txt("Worst problems", "Peores problemas"); setTextColor(0xFFEEF2F6.toInt()); textSize = 14f })
+    if (np == 0) addView(muted(txt("No survey yet — check back after the next evaluation.", "Aún no hay encuesta: vuelve tras la próxima evaluación."), 13f).apply { setPadding(0, dp(6), 0, 0) })
     for (i in 0 until np) {
         val id = p[i]; val v = p[4 + i].coerceIn(0, 100)
         addView(LinearLayout(this@citizenPoll).apply {
@@ -124,28 +124,29 @@ internal fun MainActivity.showCityPanelUI(b: IntArray, ev: IntArray, crime: Int,
         addView(TextView(this@showCityPanelUI).apply { text = v; setTextColor(0xFFEEF2F6.toInt()); textSize = 14f
             setTypeface(null, android.graphics.Typeface.BOLD) })
     }
-    showPanel("City", listOf(
+    showPanel(txt("City", "Ciudad"), listOf(
         // The classic Evaluation window, split so no tab is taller than the Budget tab.
-        PanelTab("Overview", "🏛") {
+        PanelTab(txt("Overview", "Resumen"), "🏛") {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(row("Class", cityClassNames.getOrElse(ev[2]) { "?" }))
-                addView(row("Population", "${ev[3]}  (Δ ${ev[4]})"))
-                addView(row("Score", "${ev[0]}  (Δ ${ev[1]})"))
-                addView(row("Approval", "${ev[6]}%"))
-                addView(row("Assessed value", "$${ev[5]}"))
+                addView(row(txt("Class", "Categoría"), cityClassNames.getOrElse(ev[2]) { "?" }))
+                addView(row(txt("Population", "Población"), "${ev[3]}  (Δ ${ev[4]})"))
+                addView(row(txt("Score", "Puntos"), "${ev[0]}  (Δ ${ev[1]})"))
+                addView(row(txt("Approval", "Apoyo"), "${ev[6]}%"))
+                addView(row(txt("Assessed value", "Valor"), "$${ev[5]}"))
             }
         },
-        PanelTab("Opinion", "🗳") { citizenPoll(ev, p, np) },
-        PanelTab("Conditions", "🌡") {
+        PanelTab(txt("Opinion", "Opinión"), "🗳") { citizenPoll(ev, p, np) },
+        PanelTab(txt("Conditions", "Estado"), "🌡") {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(statBar("Crime", crime)); addView(statBar("Pollution", poll))
-                addView(statBar("Land value", land)); addView(statBar("Traffic", traffic))
-                addView(statBar("Population density", density))
+                addView(statBar(txt("Crime", "Delincuencia"), crime)); addView(statBar(txt("Pollution", "Polución"), poll))
+                addView(statBar(txt("Land value", "Valor del suelo"), land)); addView(statBar(txt("Traffic", "Tráfico"), traffic))
+                addView(statBar(txt("Population density", "Densidad"), density))
             }
         },
-        PanelTab("Budget", "💰") {
+        PanelTab(txt("Services", "Servicios"), "🚒") { servicesTab() },
+        PanelTab(txt("Budget", "Presupuesto"), "💰") {
             var road = b[5]; var fire = b[11]; var police = b[8]; var tax = b[1]; val curTax = b[1]
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val proj = LinearLayout(this).apply {
@@ -157,15 +158,15 @@ internal fun MainActivity.showCityPanelUI(b: IntArray, ev: IntArray, crime: Int,
             val fSpend = TextView(this).apply { setTextColor(0xFF9AA7B4.toInt()) }
             val pSpend = TextView(this).apply { setTextColor(0xFF9AA7B4.toInt()) }
             val net = TextView(this).apply { setTypeface(null, android.graphics.Typeface.BOLD) }
-            proj.addView(TextView(this).apply { text = "Projection"; setTextColor(0xFF7D8B99.toInt()); textSize = 11f })
+            proj.addView(TextView(this).apply { text = txt("Projection", "Previsión"); setTextColor(0xFF7D8B99.toInt()); textSize = 11f })
             proj.addView(income); proj.addView(rSpend); proj.addView(fSpend); proj.addView(pSpend); proj.addView(net)
             fun update() {
                 val inc = if (curTax > 0) (b[2].toLong() * tax / curTax).toInt() else b[2]
                 val rs = b[3] * road / 100; val fs = b[9] * fire / 100; val ps = b[6] * police / 100
-                income.text = "Tax income: $$inc"; rSpend.text = "Roads: $$rs"
-                fSpend.text = "Fire: $$fs"; pSpend.text = "Police: $$ps"
+                income.text = txt("Tax income", "Recaudación") + ": $$inc"; rSpend.text = txt("Roads", "Carreteras") + ": $$rs"
+                fSpend.text = txt("Fire", "Bomberos") + ": $$fs"; pSpend.text = txt("Police", "Policía") + ": $$ps"
                 val n = inc - rs - fs - ps
-                net.text = "Net: ${if (n >= 0) "+" else ""}$$n"
+                net.text = txt("Net", "Balance") + ": ${if (n >= 0) "+" else ""}$$n"
                 net.setTextColor(if (n >= 0) 0xFF4CAF50.toInt() else 0xFFE5533D.toInt())
             }
             fun slider(title: String, value: Int, max: Int, onLive: (Int) -> Unit, onApply: (Int) -> Unit): View {
@@ -182,16 +183,16 @@ internal fun MainActivity.showCityPanelUI(b: IntArray, ev: IntArray, crime: Int,
                     })
                 }
             }
-            col.addView(row("Funds", "$${b[0]}"))
-            col.addView(slider("Tax rate", tax, 20, { tax = it }, { sim.post { MicropolisNative.setCityTax(handle, it) } }))
-            col.addView(slider("Road funding", road, 100, { road = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
-            col.addView(slider("Fire funding", fire, 100, { fire = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
-            col.addView(slider("Police funding", police, 100, { police = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
+            col.addView(row(txt("Funds", "Dinero"), "$${b[0]}"))
+            col.addView(slider(txt("Tax rate", "Impuestos"), tax, 20, { tax = it }, { sim.post { MicropolisNative.setCityTax(handle, it) } }))
+            col.addView(slider(txt("Road funding", "Carreteras"), road, 100, { road = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
+            col.addView(slider(txt("Fire funding", "Bomberos"), fire, 100, { fire = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
+            col.addView(slider(txt("Police funding", "Policía"), police, 100, { police = it }, { sim.post { MicropolisNative.setFunding(handle, road, fire, police) } }))
             col.addView(proj, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
             update()
             col
         },
-        PanelTab("Graphs", "📈") {
+        PanelTab(txt("Graphs", "Gráficas"), "📈") {
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val scaleState = intArrayOf(0)                    // 0 = 10yr, 1 = 120yr
             val graph = GraphView(this).apply {
@@ -209,9 +210,9 @@ internal fun MainActivity.showCityPanelUI(b: IntArray, ev: IntArray, crime: Int,
             }
             // scale toggle
             val toggle = Button(this).apply {
-                text = "10-year"; background = roundedBg(0x1FFFFFFF, 10); setTextColor(0xFFEEF2F6.toInt())
+                text = txt("10-year", "10 años"); background = roundedBg(0x1FFFFFFF, 10); setTextColor(0xFFEEF2F6.toInt())
                 stateListAnimator = null
-                setOnClickListener { scaleState[0] = 1 - scaleState[0]; text = if (scaleState[0] == 0) "10-year" else "120-year"; load() }
+                setOnClickListener { scaleState[0] = 1 - scaleState[0]; text = if (scaleState[0] == 0) txt("10-year", "10 años") else txt("120-year", "120 años"); load() }
             }
             col.addView(toggle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) })
             col.addView(graph)
@@ -241,21 +242,21 @@ internal fun MainActivity.showCityPanelUI(b: IntArray, ev: IntArray, crime: Int,
 }
 
 internal fun MainActivity.showBudgetDialog(b: IntArray) {
-    styledDialog("City Budget", listOf(
-        "Funds" to "$${b[0]}", "Tax rate" to "${b[1]}%", "Tax income" to "$${b[2]}",
-        "Roads" to "$${b[4]} / $${b[3]} (${b[5]}%)",
-        "Police" to "$${b[7]} / $${b[6]} (${b[8]}%)",
-        "Fire" to "$${b[10]} / $${b[9]} (${b[11]}%)"))
+    styledDialog(txt("City Budget", "Presupuesto"), listOf(
+        txt("Funds", "Dinero") to "$${b[0]}", txt("Tax rate", "Impuestos") to "${b[1]}%", txt("Tax income", "Recaudación") to "$${b[2]}",
+        txt("Roads", "Carreteras") to "$${b[4]} / $${b[3]} (${b[5]}%)",
+        txt("Police", "Policía") to "$${b[7]} / $${b[6]} (${b[8]}%)",
+        txt("Fire", "Bomberos") to "$${b[10]} / $${b[9]} (${b[11]}%)"))
 }
 
 internal fun MainActivity.showEvalDialog(ev: IntArray) {
     // Population Δ is bogus until the first yearly evaluation after a load (evalInit()
     // zeroes the engine's cityPop, so cityPopDelta == cityPop right after any load).
     val pop = if (yearRolledSinceLoad) "${ev[3]} (Δ ${ev[4]})" else "${ev[3]}"
-    styledDialog("City Evaluation", listOf(
-        "Score" to "${ev[0]} (Δ ${ev[1]})", "Class" to cityClassNames.getOrElse(ev[2]) { "?" },
-        "Population" to pop, "Assessed value" to "$${ev[5]}",
-        "Approval" to "${ev[6]}%"))
+    styledDialog(txt("City Evaluation", "Evaluación de la ciudad"), listOf(
+        txt("Score", "Puntos") to "${ev[0]} (Δ ${ev[1]})", txt("Class", "Categoría") to cityClassNames.getOrElse(ev[2]) { "?" },
+        txt("Population", "Población") to pop, txt("Assessed value", "Valor") to "$${ev[5]}",
+        txt("Approval", "Apoyo") to "${ev[6]}%"))
 }
 
 internal fun MainActivity.showReportCard(year: Int, resume: Boolean) {
@@ -273,12 +274,12 @@ internal fun MainActivity.showReportCard(year: Int, resume: Boolean) {
             val funds = if (lastReportFunds >= 0) "$${b[0]} (Δ ${signed(b[0] - lastReportFunds)})" else "$${b[0]}"
             val appr = if (lastReportApproval >= 0) "${ev[6]}% (Δ ${signed(ev[6] - lastReportApproval)}%)" else "${ev[6]}%"
             lastReportPop = ev[3]; lastReportFunds = b[0]; lastReportApproval = ev[6]
-            styledDialog("Annual Report", listOf(
-                "Class" to cityClassNames.getOrElse(ev[2]) { "?" },
-                "Population" to pop, "Score" to "${ev[0]} (Δ ${ev[1]})",
-                "Approval" to appr, "Funds" to funds, "Tax" to "${b[1]}%")
-                + (if (np > 0) listOf("Top concerns" to concerns) else emptyList()),
-                actionLabel = "Continue", subtitle = "Year $year",
+            styledDialog(txt("Annual Report", "Informe anual"), listOf(
+                txt("Class", "Categoría") to cityClassNames.getOrElse(ev[2]) { "?" },
+                txt("Population", "Población") to pop, txt("Score", "Puntos") to "${ev[0]} (Δ ${ev[1]})",
+                txt("Approval", "Apoyo") to appr, txt("Funds", "Dinero") to funds, txt("Tax", "Impuestos") to "${b[1]}%")
+                + (if (np > 0) listOf(txt("Top concerns", "Preocupaciones") to concerns) else emptyList()),
+                actionLabel = txt("Continue", "Continuar"), subtitle = txt("Year", "Año") + " $year",
                 onAction = { if (resume && speed == 0) { speed = lastRunSpeed; updatePlayPauseText(); updateSpeedChipText() } })
         }
     }

@@ -27,7 +27,7 @@ class MainActivity : AppCompatActivity() {
     internal var currentTool = MOVE_TOOL      // start with no tool: one finger moves the map
     internal var lastToolUseMs = 0L           // for the idle fallback to Move (ui thread)
     internal var idleToMove = true            // Settings: drop the tool after IDLE_TO_MOVE_MS
-    internal val moveItem by lazy { ToolItem("Move", MOVE_TOOL, R.drawable.ic_move) }
+    internal val moveItem by lazy { ToolItem(txt("Move", "Mover"), MOVE_TOOL, R.drawable.ic_move) }
     /** Once a second: drop an unused tool back to Move (Settings: idleToMove). */
     internal val idleCheck: Runnable = object : Runnable {
         override fun run() {
@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     internal val statsBuf = IntArray(10)
     @Volatile internal var speed = 2   // 0=Pause 1=Slow 2=Med 3=Fast 4=Turbo
     internal var lastRunSpeed = 2
-    internal val speedNames = arrayOf("Pause", "Slow", "Med", "Fast", "Turbo")
+    internal val speedNames = arrayOf(txt("Pause", "Pausa"), txt("Slow", "Lento"), txt("Med", "Normal"), txt("Fast", "Rápido"), txt("Turbo", "Turbo"))
     // Engine ticks per second per UI speed. The engine always runs at its speed 3 (one
     // simulate() per tick), so the tick rate sets both the sim pace and how fast sprites
     // move, as in the original game. Sim pace matches the engine's own Slow/Med/Fast
@@ -58,13 +58,13 @@ class MainActivity : AppCompatActivity() {
     @Volatile internal var messageLogSnapshot: String? = null   // last JSON saveMessageLog() wrote (ui thread); publicAutosave (sim thread) reads it, up to 30 s stale
     internal val prefs by lazy { getSharedPreferences("micropolis", MODE_PRIVATE) }
     internal fun sanitize(name: String) = name.trim().replace(Regex("[^\\p{L}\\p{M}\\p{N} _-]"), "").ifEmpty { "City" }
-    internal var cityName: String = "My City"
+    internal var cityName: String = txt("My City", "Mi ciudad")
     @Volatile internal var cityReady = false      // true once a city exists (guard autosave)
     internal var lastAutosaveMs = 0L          // internal resume file (autosave.cty), every 30 s
     internal var lastPublicAutosaveMs = 0L    // timestamped autosave in Documents/Andropolis, every 5 min
     internal var pickerResume: () -> Unit = {}
     internal var disasterFreq = 2                                  // 0 Off, 1 Rare, 2 Normal, 3 Frequent
-    internal val disasterFreqNames = arrayOf("Off", "Rare", "Normal", "Frequent")
+    internal val disasterFreqNames = arrayOf(txt("Off", "No"), txt("Rare", "Pocos"), txt("Normal", "Normal"), txt("Frequent", "Muchos"))
     internal var lastDisasterMonth = -1
     internal val random = java.util.Random()
 
@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
                 val tmp = CitySaves.tempFile(this)
                 CitySaves.copyFromUri(this, uri, tmp)
                 MicropolisNative.loadCity(handle, tmp.absolutePath)
+                restoreScenario(name)
                 resetReportBaselines()
                 MicropolisNative.saveCity(handle, autosavePath)   // make restore-on-launch match
                 val json = CitySaves.readSideFile(this, uri)
@@ -85,7 +86,7 @@ class MainActivity : AppCompatActivity() {
                     if (json != null) { applyMessageLogJson(json); saveMessageLog() }
                 }
             }
-            showBanner("Loaded “$name”")
+            showBanner(txt("Loaded “$name”", "Cargada “$name”"))
         }
         pickerResume()
     }
@@ -97,11 +98,12 @@ class MainActivity : AppCompatActivity() {
             sim.post {
                 val tmp = CitySaves.tempFile(this)
                 MicropolisNative.saveCity(handle, tmp.absolutePath)
+                rememberScenario(name)
                 CitySaves.copyToUri(this, tmp, uri)
                 CitySaves.writeSideFile(this, uri, json)
                 MicropolisNative.saveCity(handle, autosavePath)
             }
-            showBanner("Saved “$name”")
+            showBanner(txt("Saved “$name”", "Guardada “$name”"))
         }
         pickerResume()
     }
@@ -115,8 +117,9 @@ class MainActivity : AppCompatActivity() {
     internal var strokeMinX = Int.MAX_VALUE; internal var strokeMinY = Int.MAX_VALUE
     internal var strokeMaxX = -1; internal var strokeMaxY = -1
     internal var currentOverlay = 0
+    internal val emergencies = Emergencies()     // sim thread
     internal val overlayBuf = ByteArray(120 * 100)
-    internal val overlayNames = arrayOf("Off","Population","Traffic","Pollution","Land value","Crime","Growth","Power","Fire","Police")
+    internal val overlayNames = arrayOf(txt("Off", "Ninguno"), txt("Population", "Población"), txt("Traffic", "Tráfico"), txt("Pollution", "Polución"), txt("Land value", "Suelo"), txt("Crime", "Delitos"), txt("Growth", "Crecimiento"), txt("Power", "Energía"), txt("Fire", "Bomberos"), txt("Police", "Policía"))
     internal lateinit var overlayLegend: OverlayLegend
     internal var annualReportEnabled = true
     @Volatile internal var lastReportYear = -1
@@ -133,27 +136,7 @@ class MainActivity : AppCompatActivity() {
     internal var lastEventTile: Pair<Int, Int>? = null
     internal var viewBeforeJump: FloatArray? = null
     internal val messageLog = ArrayDeque<LogEntry>()
-    internal val messageText = arrayOf(
-        "", "More residential zones needed", "More commercial zones needed",
-        "More industrial zones needed", "More roads required", "Inadequate rail system",
-        "Build a power plant", "Residents demand a stadium", "Industry requires a seaport",
-        "Commerce requires an airport", "Pollution very high", "Crime very high",
-        "Frequent traffic jams reported", "Citizens demand a fire department",
-        "Citizens demand a police department", "Blackouts reported — check the power map",
-        "Citizens upset: taxes too high", "Roads deteriorating — underfunded",
-        "Fire departments need funding", "Police departments need funding", "Fire reported!",
-        "A monster has been sighted!", "Tornado reported!", "Major earthquake reported!",
-        "A plane has crashed!", "Shipwreck reported!", "A train crashed!",
-        "A helicopter crashed!", "Unemployment is high", "YOUR CITY HAS GONE BROKE!",
-        "Firebombing reported!", "Need more parks", "Explosion detected!",
-        "Insufficient funds to build that", "Area must be bulldozed first",
-        "Population has reached 2,000", "Population has reached 10,000",
-        "Population has reached 50,000", "Population has reached 100,000",
-        "Population has reached 500,000", "Brownouts — build another power plant",
-        "Heavy traffic reported", "Flooding reported!", "A nuclear meltdown has occurred!",
-        "They're rioting in the streets!", "Started a new city", "Restored a saved city",
-        "You won the scenario!", "You lost the scenario", "About Micropolis"
-    )
+    internal val messageText = GameText.messages
     // engine gToolSize, index = tool value; default 1 for anything past the table
     internal val toolFootprints = intArrayOf(3,3,3,3, 3,1,1,1, 1,1,4,1, 4,4,4,6, 1,1,1,1)
     internal fun footprintOf(tool: Int) = toolFootprints.getOrElse(tool) { 1 }
@@ -164,7 +147,7 @@ class MainActivity : AppCompatActivity() {
     internal val histColors = intArrayOf(0xFF4CAF50.toInt(), 0xFF42A5F5.toInt(), 0xFFF5A623.toInt(),
         0xFFEEF2F6.toInt(), 0xFFE5533D.toInt(), 0xFF9C6ADE.toInt())   // money = white (distinct from residential green)
     internal val histVisible = BooleanArray(6) { true }   // graph line toggles (persist while app runs)
-    internal val histNames = arrayOf("Residential", "Commercial", "Industrial", "Money", "Crime", "Pollution")
+    internal val histNames = arrayOf(txt("Residential", "Residencial"), txt("Commercial", "Comercial"), txt("Industrial", "Industrial"), txt("Money", "Dinero"), txt("Crime", "Delitos"), txt("Pollution", "Polución"))
     internal lateinit var topBar: LinearLayout
     internal lateinit var toolbar: com.google.android.material.appbar.MaterialToolbar
     @Volatile internal var simSuspended = false   // true while background play owns the city
@@ -183,19 +166,20 @@ class MainActivity : AppCompatActivity() {
     // Road / rail / wire draw straight axis-locked lines when dragged.
     internal fun isStraightLineTool(tool: Int) = tool == 6 || tool == 8 || tool == 9
     internal val toolCategories = linkedMapOf(
-        "Zones" to listOf(ToolItem("Residential", 0, R.drawable.ic_residential), ToolItem("Commercial", 1, R.drawable.ic_commercial), ToolItem("Industrial", 2, R.drawable.ic_industrial), ToolItem("Park", 11, R.drawable.ic_park)),
-        "Transport" to listOf(ToolItem("Road", 9, R.drawable.ic_road), ToolItem("Rail", 8, R.drawable.ic_rail), ToolItem("Wire", 6, R.drawable.ic_wire), ToolItem("Bulldozer", 7, R.drawable.ic_bulldozer)),
-        "Services & Power" to listOf(ToolItem("Police", 4, R.drawable.ic_police), ToolItem("Fire", 3, R.drawable.ic_fire), ToolItem("Coal", 13, R.drawable.ic_coal), ToolItem("Nuclear", 14, R.drawable.ic_nuclear)),
-        "Special" to listOf(ToolItem("Stadium", 10, R.drawable.ic_stadium), ToolItem("Seaport", 12, R.drawable.ic_seaport), ToolItem("Airport", 15, R.drawable.ic_airport), ToolItem("Query", 5, R.drawable.ic_query))
+        txt("Terrain", "Terreno") to listOf(ToolItem(txt("Water", "Agua"), 17, R.drawable.ic_seaport), ToolItem(txt("Land", "Tierra"), 18, R.drawable.ic_bulldozer), ToolItem(txt("Forest", "Bosque"), 19, R.drawable.ic_park)),
+        txt("Zones", "Zonas") to listOf(ToolItem(txt("Residential", "Viviendas"), 0, R.drawable.ic_residential), ToolItem(txt("Commercial", "Comercios"), 1, R.drawable.ic_commercial), ToolItem(txt("Industrial", "Industria"), 2, R.drawable.ic_industrial), ToolItem(txt("Park", "Parque"), 11, R.drawable.ic_park)),
+        txt("Transport", "Transporte") to listOf(ToolItem(txt("Road", "Carretera"), 9, R.drawable.ic_road), ToolItem(txt("Rail", "Tren"), 8, R.drawable.ic_rail), ToolItem(txt("Wire", "Cable"), 6, R.drawable.ic_wire), ToolItem(txt("Bulldozer", "Demoler"), 7, R.drawable.ic_bulldozer)),
+        txt("Services & Power", "Servicios y energía") to listOf(ToolItem(txt("Police", "Policía"), 4, R.drawable.ic_police), ToolItem(txt("Fire", "Bomberos"), 3, R.drawable.ic_fire), ToolItem(txt("Coal", "C. carbón"), 13, R.drawable.ic_coal), ToolItem(txt("Nuclear", "C. nuclear"), 14, R.drawable.ic_nuclear)),
+        txt("Special", "Especiales") to listOf(ToolItem(txt("Stadium", "Estadio"), 10, R.drawable.ic_stadium), ToolItem(txt("Seaport", "Puerto"), 12, R.drawable.ic_seaport), ToolItem(txt("Airport", "Aeropuerto"), 15, R.drawable.ic_airport), ToolItem(txt("Query", "Consultar"), 5, R.drawable.ic_query))
     )
     internal val allTools by lazy { toolCategories.values.flatten() }
 
 
 
 
-    internal val cityClassNames = arrayOf("Village","Town","City","Capital","Metropolis","Megalopolis")
+    internal val cityClassNames = arrayOf(txt("Village", "Aldea"), txt("Town", "Pueblo"), txt("City", "Ciudad"), txt("Capital", "Capital"), txt("Metropolis", "Metrópolis"), txt("Megalopolis", "Megalópolis"))
 
-    internal val problemNames = arrayOf("Crime", "Pollution", "Housing", "Taxes", "Traffic", "Unemployment", "Fire")
+    internal val problemNames = arrayOf(txt("Crime", "Delincuencia"), txt("Pollution", "Polución"), txt("Housing", "Vivienda"), txt("Taxes", "Impuestos"), txt("Traffic", "Tráfico"), txt("Unemployment", "Paro"), txt("Fire", "Incendios"))
     internal val problemIcons = arrayOf("🚨", "☁", "🏠", "💰", "🚗", "👷", "🔥")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -278,10 +262,11 @@ class MainActivity : AppCompatActivity() {
             val hasSave = java.io.File(autosavePath).exists()
             if (hasSave) {
                 MicropolisNative.loadCity(handle, autosavePath)
+                restoreScenario(prefs.getString("cityName", txt("My City", "Mi ciudad")) ?: "")
                 resetReportBaselines()
                 cityReady = true
                 ui.post {
-                    cityName = prefs.getString("cityName", "My City") ?: "My City"
+                    cityName = prefs.getString("cityName", txt("My City", "Mi ciudad")) ?: txt("My City", "Mi ciudad")
                     toolbar.title = cityName
                 }
             } else {
@@ -306,22 +291,60 @@ class MainActivity : AppCompatActivity() {
     // files stri.202 / stri.219): density 1-4, land value 5-8, crime 9-12,
     // pollution 13-16, growth 17-20.
     internal val zoneStatusWords = arrayOf(
-        "Low", "Medium", "High", "Very High",
-        "Slum", "Lower Class", "Middle Class", "High",
-        "Safe", "Light", "Moderate", "Dangerous",
-        "None", "Moderate", "Heavy", "Very Heavy",
-        "Declining", "Stable", "Slow Growth", "Fast Growth")
+        txt("Low", "Baja"),
+        txt("Medium", "Media"),
+        txt("High", "Alta"),
+        txt("Very High", "Muy alta"),
+        txt("Slum", "Marginal"),
+        txt("Lower Class", "Clase baja"),
+        txt("Middle Class", "Clase media"),
+        txt("High", "Alta"),
+        txt("Safe", "Segura"),
+        txt("Light", "Poca"),
+        txt("Moderate", "Moderada"),
+        txt("Dangerous", "Peligrosa"),
+        txt("None", "Nada"),
+        txt("Moderate", "Moderada"),
+        txt("Heavy", "Mucha"),
+        txt("Very Heavy", "Muchísima"),
+        txt("Declining", "En declive"),
+        txt("Stable", "Estable"),
+        txt("Slow Growth", "Crece despacio"),
+        txt("Fast Growth", "Crece rápido"))
     internal val tileCategoryNames = arrayOf(
-        "Clear", "Water", "Trees", "Rubble", "Flood", "Radioactive Waste", "Fire", "Road",
-        "Power", "Rail", "Residential", "Commercial", "Industrial", "Seaport", "Airport",
-        "Coal Power", "Fire Department", "Police Department", "Stadium", "Nuclear Power",
-        "Draw Bridge", "Radar Dish", "Fountain", "Industrial", "Stadium", "Draw Bridge",
-        "Nuclear Waste")
+        txt("Clear", "Terreno libre"),
+        txt("Water", "Agua"),
+        txt("Trees", "Árboles"),
+        txt("Rubble", "Escombros"),
+        txt("Flood", "Inundación"),
+        txt("Radioactive Waste", "Residuos radiactivos"),
+        txt("Fire", "Fuego"),
+        txt("Road", "Carretera"),
+        txt("Power", "Cable"),
+        txt("Rail", "Tren"),
+        txt("Residential", "Viviendas"),
+        txt("Commercial", "Comercios"),
+        txt("Industrial", "Industria"),
+        txt("Seaport", "Puerto"),
+        txt("Airport", "Aeropuerto"),
+        txt("Coal Power", "Central de carbón"),
+        txt("Fire Department", "Parque de bomberos"),
+        txt("Police Department", "Comisaría"),
+        txt("Stadium", "Estadio"),
+        txt("Nuclear Power", "Central nuclear"),
+        txt("Draw Bridge", "Puente levadizo"),
+        txt("Radar Dish", "Radar"),
+        txt("Fountain", "Fuente"),
+        txt("Industrial", "Industria"),
+        txt("Stadium", "Estadio"),
+        txt("Draw Bridge", "Puente levadizo"),
+        txt("Nuclear Waste", "Residuos nucleares"))
     override fun onPause() {
         super.onPause()
         saveMessageLog()
         if (cityReady && handle != 0L) sim.post {
             MicropolisNative.saveCity(handle, autosavePath)
+            rememberScenario()
             // leaving the app: also keep a timestamped autosave (at most one a minute)
             if (android.os.SystemClock.uptimeMillis() - lastPublicAutosaveMs > 60_000L) publicAutosave()
         }

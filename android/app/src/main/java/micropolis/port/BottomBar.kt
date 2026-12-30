@@ -70,9 +70,9 @@ internal fun MainActivity.buildBottomBar(): View {
     }
     simState = speedLabel
 
-    val cityLabel = "City"
-    val overlayLabel = "Overlay"
-    val undoLabel = "Undo"
+    val cityLabel = txt("City", "Ciudad")
+    val overlayLabel = txt("Overlay", "Capas")
+    val undoLabel = txt("Undo", "Deshacer")
 
     val (simItem, _) = createBarItem(R.drawable.ic_fast_forward, speedNames[speed], speedLabel) {
         showSimulationPanel()
@@ -121,7 +121,7 @@ internal fun MainActivity.buildToolFab(): View {
         setImageResource(R.drawable.ic_close)
         backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF2A333D.toInt())
         imageTintList = android.content.res.ColorStateList.valueOf(0xFFEEF2F6.toInt())
-        contentDescription = "Drop tool"
+        contentDescription = txt("Drop tool", "Soltar herramienta")
         setOnClickListener { selectTool(MOVE_TOOL) }
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -138,7 +138,7 @@ internal fun MainActivity.buildToolFab(): View {
         backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFF5A623.toInt())
         setTextColor(0xFF1A1207.toInt())
         iconTint = android.content.res.ColorStateList.valueOf(0xFF1A1207.toInt())
-        contentDescription = "Current tool"
+        contentDescription = txt("Current tool", "Herramienta actual")
         setOnClickListener { openPalette() }
     }
 

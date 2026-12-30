@@ -37,9 +37,9 @@ internal fun MainActivity.buildLayout() {
         title = "Andropolis"
         setSubtitleTextAppearance(context, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
         setTitleTextColor(0xFFEEF2F6.toInt()); setSubtitleTextColor(0xFF9AA7B4.toInt())
-        menu.add(0, R.id.action_play_pause, 0, "Pause").setIcon(R.drawable.ic_pause)
+        menu.add(0, R.id.action_play_pause, 0, txt("Pause", "Pausa")).setIcon(R.drawable.ic_pause)
             .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
-        menu.add(0, R.id.action_more, 1, "More").setIcon(R.drawable.ic_more_vert)
+        menu.add(0, R.id.action_more, 1, txt("More", "Más")).setIcon(R.drawable.ic_more_vert)
             .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
         setOnMenuItemClickListener { item ->
             when (item.itemId) {
@@ -73,9 +73,9 @@ internal fun MainActivity.buildLayout() {
         })
         return v
     }
-    fundsValue = stat("Funds", 0xFFF5A623.toInt())
-    popValue = stat("Population", 0xFFEEF2F6.toInt())
-    scoreValue = stat("Score", 0xFFEEF2F6.toInt())
+    fundsValue = stat(txt("Funds", "Dinero"), 0xFFF5A623.toInt())
+    popValue = stat(txt("Population", "Población"), 0xFFEEF2F6.toInt())
+    scoreValue = stat(txt("Score", "Puntos"), 0xFFEEF2F6.toInt())
     topBar.addView(stats)
     root.addView(topBar, 0, LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,

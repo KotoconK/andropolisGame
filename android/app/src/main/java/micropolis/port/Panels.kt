@@ -20,12 +20,12 @@ import androidx.appcompat.app.AppCompatActivity
 // Extension functions on MainActivity; state lives in MainActivity.kt.
 
 internal fun MainActivity.showMessagesPanel(onDismiss: (() -> Unit)? = null) {
-    showPanel("Messages", listOf(PanelTab("Recent", "📰") {
+    showPanel(txt("Messages", "Mensajes"), listOf(PanelTab(txt("Recent", "Recientes"), "📰") {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             if (messageLog.isEmpty()) {
                 addView(TextView(this@showMessagesPanel).apply {
-                    text = "No messages yet."; setTextColor(0xFF9AA7B4.toInt()); setPadding(0, dp(8), 0, dp(8))
+                    text = txt("No messages yet.", "Aún no hay mensajes."); setTextColor(0xFF9AA7B4.toInt()); setPadding(0, dp(8), 0, dp(8))
                 })
             }
             for (m in messageLog) {
@@ -52,16 +52,17 @@ internal fun MainActivity.showMessagesPanel(onDismiss: (() -> Unit)? = null) {
 internal fun MainActivity.promptCityName(isFirst: Boolean, onDismiss: (() -> Unit)? = null) {
     val input = android.widget.EditText(this).apply {
         setText(if (isFirst) "" else cityName)
-        hint = "Name your city"
+        hint = txt("Name your city", "Ponle nombre a tu ciudad")
         setSingleLine()
     }
     androidx.appcompat.app.AlertDialog.Builder(this)
-        .setTitle(if (isFirst) "Name your city" else "Rename city")
+        .setTitle(if (isFirst) txt("Name your city", "Ponle nombre a tu ciudad") else txt("Rename city", "Cambiar nombre"))
         .setView(input)
-        .setPositiveButton("OK") { _, _ ->
-            val name = input.text.toString().trim().ifEmpty { "My City" }
+        .setPositiveButton(txt("OK", "Aceptar")) { _, _ ->
+            val name = input.text.toString().trim().ifEmpty { txt("My City", "Mi ciudad") }
             cityName = name
             prefs.edit().putString("cityName", name).apply()
+            if (isFirst) resetServiceLevels()
             toolbar.title = name
         }
         .setCancelable(false)
@@ -88,7 +89,7 @@ internal fun MainActivity.updatePill() {
     val move = currentTool == MOVE_TOOL
     val ti = if (move) moveItem else allTools.first { it.value == currentTool }
     val cost = costOf(ti.value)
-    toolFab.text = if (move) ti.label else if (cost == 0) "${ti.label} · Free" else "${ti.label} · $$cost"
+    toolFab.text = if (move) ti.label else if (cost == 0) "${ti.label} · " + txt("Free", "Gratis") else "${ti.label} · $$cost"
     toolFab.setIconResource(ti.icon)
     toolFab.extend()                     // always show the name (and cost), never icon-only
     dropToolFab.visibility = if (move) View.GONE else View.VISIBLE
@@ -108,17 +109,17 @@ internal fun MainActivity.selectTool(tool: Int) {
 internal fun MainActivity.autoJumpTo(x: Int, y: Int) {
     if (viewBeforeJump == null) viewBeforeJump = mapView.saveView()
     mapView.zoomToTile(x, y)
-    messageBanner.text = messageBanner.text.toString() + "   ↩ Back"
+    messageBanner.text = messageBanner.text.toString() + txt("   ↩ Back", "   ↩ Volver")
 }
 
 internal fun MainActivity.statusWord(i: Int) = zoneStatusWords.getOrElse(i - 1) { "—" }
 
 internal fun MainActivity.showZoneStatusDialog(x: Int, y: Int, cat: Int, pop: Int, lv: Int, crime: Int, poll: Int, growth: Int) {
-    styledDialog(tileCategoryNames.getOrElse(cat - 1) { "Clear" }, listOf(
-        "Population density" to statusWord(pop),
-        "Land value" to statusWord(lv), "Crime" to statusWord(crime),
-        "Pollution" to statusWord(poll), "Growth" to statusWord(growth)),
-        subtitle = "Tile ($x, $y)")
+    styledDialog(tileCategoryNames.getOrElse(cat - 1) { txt("Clear", "Terreno libre") }, listOf(
+        txt("Population density", "Densidad") to statusWord(pop),
+        txt("Land value", "Valor del suelo") to statusWord(lv), txt("Crime", "Delincuencia") to statusWord(crime),
+        txt("Pollution", "Polución") to statusWord(poll), txt("Growth", "Crecimiento") to statusWord(growth)),
+        subtitle = txt("Tile", "Casilla") + " ($x, $y)")
 }
 
 internal fun MainActivity.openPalette() {
@@ -153,7 +154,7 @@ internal fun MainActivity.openPalette() {
 internal fun MainActivity.updatePlayPauseText() {
     val item = toolbar.menu.findItem(R.id.action_play_pause)
     item.setIcon(if (speed == 0) R.drawable.ic_play else R.drawable.ic_pause)
-    item.title = if (speed == 0) "Resume" else "Pause"
+    item.title = if (speed == 0) txt("Resume", "Seguir") else txt("Pause", "Pausa")
     item.icon?.mutate()?.setTint(if (speed == 0) 0xFFF5A623.toInt() else 0xFFEEF2F6.toInt())
     topBar.setBackgroundColor(if (speed == 0) 0xFF4A3510.toInt() else 0xFF12161C.toInt())
     toolbar.setSubtitleTextColor(if (speed == 0) 0xFFF5A623.toInt() else 0xFF9AA7B4.toInt())
@@ -163,30 +164,30 @@ internal fun MainActivity.updatePlayPauseText() {
 internal fun MainActivity.updateSpeedChipText() { simState.text = speedNames[speed]; updateSubtitle() }
 
 internal fun MainActivity.updateSubtitle() {
-    toolbar.subtitle = if (speed == 0) "⏸  PAUSED · $dateText" else "$dateText · ${speedNames[speed]}"
+    toolbar.subtitle = if (speed == 0) txt("⏸  PAUSED", "⏸  EN PAUSA") + " · $dateText" else "$dateText · ${speedNames[speed]}"
 }
 
 /** The ⋮ menu. Opening it pauses the sim; it resumes on dismiss unless a dialog takes over. */
 internal fun MainActivity.showOverflowMenu(anchor: View) {
     val resume = pauseForUi()
     val pm = PopupMenu(this@showOverflowMenu, anchor)
-    pm.menu.add("Redo").isEnabled = redoStack.isNotEmpty()
-    pm.menu.add("New game")
-    pm.menu.add("Save city")
-    pm.menu.add("Load city")
-    pm.menu.add("Messages")
-    pm.menu.add("Settings")
-    pm.menu.add("How to play")
+    pm.menu.add(txt("Redo", "Rehacer")).isEnabled = redoStack.isNotEmpty()
+    pm.menu.add(txt("New game", "Nueva partida"))
+    pm.menu.add(txt("Save city", "Guardar ciudad"))
+    pm.menu.add(txt("Load city", "Cargar ciudad"))
+    pm.menu.add(txt("Messages", "Mensajes"))
+    pm.menu.add(txt("Settings", "Ajustes"))
+    pm.menu.add(txt("How to play", "Cómo jugar"))
     var handedOff = false
     pm.setOnMenuItemClickListener { item ->
         when (item.title) {
-            "Redo" -> redo()
-            "Messages" -> { handedOff = true; showMessagesPanel(resume) }
-            "Settings" -> { handedOff = true; showSettingsPanel(resume) }
-            "How to play" -> { handedOff = true; showHelp(resume) }
-            "New game" -> { handedOff = true; showNewGame(resume) }
-            "Save city" -> { handedOff = true; pickerResume = resume; savePicker.launch("${sanitize(cityName)}.cty") }
-            "Load city" -> { handedOff = true; pickerResume = resume; loadPicker.launch(arrayOf("*/*")) }
+            txt("Redo", "Rehacer") -> redo()
+            txt("Messages", "Mensajes") -> { handedOff = true; showMessagesPanel(resume) }
+            txt("Settings", "Ajustes") -> { handedOff = true; showSettingsPanel(resume) }
+            txt("How to play", "Cómo jugar") -> { handedOff = true; showHelp(resume) }
+            txt("New game", "Nueva partida") -> { handedOff = true; showNewGame(resume) }
+            txt("Save city", "Guardar ciudad") -> { handedOff = true; pickerResume = resume; savePicker.launch("${sanitize(cityName)}.cty") }
+            txt("Load city", "Cargar ciudad") -> { handedOff = true; pickerResume = resume; loadPicker.launch(arrayOf("*/*")) }
         }
         true
     }
@@ -195,8 +196,8 @@ internal fun MainActivity.showOverflowMenu(anchor: View) {
 }
 
 internal fun MainActivity.showSimulationPanel() {
-    showPanel("Simulation", listOf(
-        PanelTab("Speed") {
+    showPanel(txt("Simulation", "Simulación"), listOf(
+        PanelTab(txt("Speed", "Velocidad")) {
             val glyphs = arrayOf("⏸", "▶", "▶▶", "⏩", "🚀")
             val grid = android.widget.GridLayout(this).apply { columnCount = 5 }
             val handles = ArrayList<CardHandle>()
@@ -211,12 +212,12 @@ internal fun MainActivity.showSimulationPanel() {
             select(speed)
             grid
         },
-        PanelTab("Disasters") {
+        PanelTab(txt("Disasters", "Desastres")) {
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             fun label(t: String) = TextView(this).apply {
                 text = t; setTextColor(0xFF9AA7B4.toInt()); textSize = 13f; setPadding(dp(4), dp(8), 0, dp(4))
             }
-            col.addView(label("Random disasters"))
+            col.addView(label(txt("Random disasters", "Desastres al azar")))
             val freqGrid = android.widget.GridLayout(this).apply { columnCount = 4 }
             val freqGlyphs = arrayOf("🚫", "🌤", "⚠", "🔥")
             val handles = ArrayList<CardHandle>()
@@ -230,8 +231,8 @@ internal fun MainActivity.showSimulationPanel() {
             }
             select(disasterFreq)
             col.addView(freqGrid)
-            col.addView(label("Trigger now"))
-            val names = arrayOf("Fire","Flood","Tornado","Earthquake","Monster","Meltdown")
+            col.addView(label(txt("Trigger now", "Provocar ahora")))
+            val names = arrayOf(txt("Fire", "Incendio"), txt("Flood", "Inundación"), txt("Tornado", "Tornado"), txt("Earthquake", "Terremoto"), txt("Monster", "Monstruo"), txt("Meltdown", "Fuga nuclear"))
             val glyphs = arrayOf("🔥","🌊","🌪","⛰","👾","☢")
             val grid = android.widget.GridLayout(this).apply { columnCount = 3 }
             names.forEachIndexed { kind, n ->
@@ -245,7 +246,7 @@ internal fun MainActivity.showSimulationPanel() {
 
 internal fun MainActivity.showOverlayPanel() {
     val glyphs = arrayOf("⊘","👥","🚗","☁","💲","🚨","📈","⚡","🚒","👮")
-    showPanel("Map overlay", listOf(PanelTab("Mode") {
+    showPanel(txt("Map overlay", "Capas del mapa"), listOf(PanelTab(txt("Mode", "Capa")) {
         val grid = android.widget.GridLayout(this).apply { columnCount = 4 }
         val handles = ArrayList<CardHandle>()
         fun select(sel: Int) { handles.forEachIndexed { i, h -> h.setSelected(i == sel) } }
@@ -274,32 +275,32 @@ internal fun MainActivity.applyMinimapMode() {
 }
 
 internal fun MainActivity.showSettingsPanel(onDismiss: (() -> Unit)? = null) {
-    showPanel("Settings", listOf(
-        PanelTab("General") {
+    showPanel(txt("Settings", "Ajustes"), listOf(
+        PanelTab(txt("General", "General")) {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(settingsToggle("Minimap navigation",
-                    "Show the minimap and move with it (fixed zoom). Off = pinch zoom.", minimapNav) { c ->
+                addView(settingsToggle(txt("Minimap navigation", "Minimapa"),
+                    txt("Show the minimap and move with it (fixed zoom). Off = pinch zoom.", "Muestra un mapa pequeño; tócalo para saltar a otra zona. Puedes hacer zoom con dos dedos."), minimapNav) { c ->
                     minimapNav = c; prefs.edit().putBoolean("minimapNav", c).apply(); applyMinimapMode()
                 })
-                addView(settingsToggle("Sound effects",
-                    "City sounds and build feedback.", sfx.enabled) { c ->
+                addView(settingsToggle(txt("Sound effects", "Sonidos"),
+                    txt("City sounds and build feedback.", "Sonidos de la ciudad y al construir."), sfx.enabled) { c ->
                     sfx.enabled = c; prefs.edit().putBoolean("sound", c).apply()
                 })
-                addView(settingsToggle("Annual report",
-                    "Pause at each new year and show the city's report card.", annualReportEnabled) { c ->
+                addView(settingsToggle(txt("Annual report", "Informe anual"),
+                    txt("Pause at each new year and show the city's report card.", "Pausa cada año nuevo y muestra el resumen de la ciudad."), annualReportEnabled) { c ->
                     annualReportEnabled = c; prefs.edit().putBoolean("annualReport", c).apply()
                 })
-                addView(settingsToggle("Drop tool when idle",
-                "After 15 s without touching the map, go back to Move.", idleToMove) { c ->
+                addView(settingsToggle(txt("Drop tool when idle", "Soltar herramienta"),
+                txt("After 15 s without touching the map, go back to Move.", "Tras 15 s sin tocar el mapa, vuelve a Mover."), idleToMove) { c ->
                 idleToMove = c; prefs.edit().putBoolean("idleToMove", c).apply()
             })
-            addView(settingsToggle("Auto go to events",
-                    "Jump the map to fires, disasters and other alerts as they happen.", autoGoto) { c ->
+            addView(settingsToggle(txt("Auto go to events", "Ir a los sucesos"),
+                    txt("Jump the map to fires, disasters and other alerts as they happen.", "Lleva el mapa a incendios, desastres y otros avisos cuando ocurren."), autoGoto) { c ->
                     autoGoto = c; prefs.edit().putBoolean("autoGoto", c).apply()
                 })
             }
         },
-        PanelTab("Background") { backgroundSettingsTab() }
+        PanelTab(txt("Background", "Segundo plano")) { backgroundSettingsTab() }
     ), onDismiss)
 }

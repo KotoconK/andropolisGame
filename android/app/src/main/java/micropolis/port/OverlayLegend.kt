@@ -20,15 +20,15 @@ internal val HEAT_LUT = IntArray(256) { i ->
 /** Scale end labels (low, high) per overlay kind; the index is the overlay kind. Empty low == on/off overlay. */
 internal val OVERLAY_SCALE = arrayOf(
     "" to "",                   // 0 Off
-    "Sparse" to "Dense",        // 1 Population
-    "Light" to "Heavy",         // 2 Traffic
-    "Clean" to "Polluted",      // 3 Pollution
-    "Low" to "High",            // 4 Land value
-    "Low" to "High",            // 5 Crime
-    "Shrinking" to "Growing",   // 6 Growth
-    "" to "Powered",            // 7 Power
-    "Weak" to "Strong",         // 8 Fire
-    "Weak" to "Strong"          // 9 Police
+    txt("Sparse", "Poca") to txt("Dense", "Mucha"),        // 1 Population
+    txt("Light", "Poco") to txt("Heavy", "Mucho"),         // 2 Traffic
+    txt("Clean", "Limpio") to txt("Polluted", "Sucio"),      // 3 Pollution
+    txt("Low", "Bajo") to txt("High", "Alto"),            // 4 Land value
+    txt("Low", "Bajo") to txt("High", "Alto"),            // 5 Crime
+    txt("Shrinking", "Baja") to txt("Growing", "Crece"),   // 6 Growth
+    "" to txt("Powered", "Con luz"),            // 7 Power
+    txt("Weak", "Débil") to txt("Strong", "Fuerte"),         // 8 Fire
+    txt("Weak", "Débil") to txt("Strong", "Fuerte")          // 9 Police
 )
 
 /** Key over the map: overlay name, colour bar, low/high labels. Hidden when kind == 0. */
@@ -60,7 +60,7 @@ internal class OverlayLegend(ctx: Context) : View(ctx) {
         r.set(0f, 0f, w, height.toFloat())
         canvas.drawRoundRect(r, 10 * d, 10 * d, bg)
         canvas.drawText(name, pad, 18 * d, title)
-        val (lo, hi) = OVERLAY_SCALE.getOrElse(kind) { "Low" to "High" }
+        val (lo, hi) = OVERLAY_SCALE.getOrElse(kind) { txt("Low", "Bajo") to txt("High", "Alto") }
         val top = 24 * d; val bottom = 34 * d; val span = w - 2 * pad
         if (lo.isEmpty()) {
             // On/off overlay (Power): one swatch of the full-intensity colour

@@ -14,8 +14,8 @@ internal fun MainActivity.backgroundSettingsTab(): View {
 
     // 1. Run in background toggle
     col.addView(settingsToggle(
-        "Run in background",
-        "Keep the city going while the app is closed. You get a notification when something happens.",
+        txt("Run in background", "Seguir en segundo plano"),
+        txt("Keep the city going while the app is closed. You get a notification when something happens.", "La ciudad sigue con la app cerrada. Recibes un aviso cuando pasa algo."),
         BackgroundPrefs.enabled(prefs)
     ) { c ->
         prefs.edit().putBoolean(BackgroundPrefs.KEY_ENABLED, c).apply()
@@ -24,7 +24,7 @@ internal fun MainActivity.backgroundSettingsTab(): View {
 
     // 2. Section label "Pace while closed"
     col.addView(TextView(this).apply {
-        text = "Pace while closed"
+        text = txt("Pace while closed", "Ritmo con la app cerrada")
         setTextColor(0xFF9AA7B4.toInt())
         textSize = 13f
         setPadding(dp(4), dp(12), 0, dp(4))
@@ -39,7 +39,7 @@ internal fun MainActivity.backgroundSettingsTab(): View {
         paceHandles.forEachIndexed { i, h -> h.setSelected(i == sel) }
     }
     val paceGlyphs = arrayOf("🐢", "🚶", "🚗", "✈", "🚀")
-    val paceLabels = arrayOf("5 yrs/h", "10 yrs/h", "25 yrs/h", "50 yrs/h", "100 yrs/h")
+    val paceLabels = arrayOf(txt("5 yrs/h", "5 años/h"), txt("10 yrs/h", "10 años/h"), txt("25 yrs/h", "25 años/h"), txt("50 yrs/h", "50 años/h"), txt("100 yrs/h", "100 años/h"))
     val paceIndex = BackgroundPrefs.paceIndex(prefs)
     for (i in BackgroundPrefs.PACE_YEARS_PER_HOUR.indices) {
         val h = panelCard(paceGlyphs[i], paceLabels[i]) {
@@ -54,7 +54,7 @@ internal fun MainActivity.backgroundSettingsTab(): View {
 
     // 4. Section label "Events"
     col.addView(TextView(this).apply {
-        text = "Events"
+        text = txt("Events", "Sucesos")
         setTextColor(0xFF9AA7B4.toInt())
         textSize = 13f
         setPadding(dp(4), dp(12), 0, dp(4))
@@ -92,7 +92,7 @@ internal fun MainActivity.backgroundSettingsTab(): View {
 
         // Right: Notify and Pause checkboxes
         val notifyCb = CheckBox(this).apply {
-            text = "Notify"
+            text = txt("Notify", "Avisar")
             setTextColor(0xFFEEF2F6.toInt())
             isChecked = BackgroundPrefs.notify(prefs, g)
             setOnCheckedChangeListener { _, c ->
@@ -100,7 +100,7 @@ internal fun MainActivity.backgroundSettingsTab(): View {
             }
         }
         val pauseCb = CheckBox(this).apply {
-            text = "Pause"
+            text = txt("Pause", "Pausar")
             setTextColor(0xFFEEF2F6.toInt())
             isChecked = BackgroundPrefs.pause(prefs, g)
             setOnCheckedChangeListener { _, c ->
@@ -115,11 +115,11 @@ internal fun MainActivity.backgroundSettingsTab(): View {
 
     // 6. Test notification button
     val testBtn = android.widget.Button(this).apply {
-        setText("Send a test notification")
+        setText(txt("Send a test notification", "Enviar aviso de prueba"))
         setPadding(dp(16), dp(12), dp(16), dp(12))
         setOnClickListener {
             requestNotificationPermission()
-            Notifier.post(this@backgroundSettingsTab, BackgroundPrefs.GROUPS[0], "Fire reported!", "Test notification — tap to go to the map centre", 60, 50)
+            Notifier.post(this@backgroundSettingsTab, BackgroundPrefs.GROUPS[0], txt("Fire reported!", "¡Hay un incendio!"), txt("Test notification — tap to go to the map centre", "Aviso de prueba: toca para ir al centro del mapa"), 60, 50)
         }
     }
     col.addView(testBtn)
@@ -127,8 +127,8 @@ internal fun MainActivity.backgroundSettingsTab(): View {
     // Exact alarms (Android 12+) are a special permission the user grants in system settings.
     if (android.os.Build.VERSION.SDK_INT >= 31 &&
         !getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms()) {
-        col.addView(settingsToggle("Exact timing",
-            "Allow exact alarms so notifications arrive right when events happen (else they can be a few minutes late).",
+        col.addView(settingsToggle(txt("Exact timing", "Avisos puntuales"),
+            txt("Allow exact alarms so notifications arrive right when events happen (else they can be a few minutes late).", "Permite alarmas exactas para que los avisos lleguen al momento (si no, pueden tardar unos minutos)."),
             false) { c ->
             if (c) startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                 android.net.Uri.parse("package:$packageName")))

@@ -83,14 +83,14 @@ object BackgroundSim {
                     if (!BackgroundPrefs.notify(p, g)) return@tick
                     val pause = BackgroundPrefs.pause(p, g)
                     if (!pause && t.cityTime - p.getInt(cooldownKey(msg), -100000) < COOLDOWN_CITY_TIME) return@tick
-                    stop = Stop(n + 1, g, msg, GameText.messages.getOrElse(msg) { "City event" },
+                    stop = Stop(n + 1, g, msg, GameText.messages.getOrElse(msg) { txt("City event", "Suceso en la ciudad") },
                                 e[1], e[2], pause, t.cityTime)
                 }
                 n++
                 if (stop == null && t.year != year) {
                     year = t.year
                     if (BackgroundPrefs.notify(p, newYear))
-                        stop = Stop(n, newYear, 0, "Annual report: $year", -1, -1,
+                        stop = Stop(n, newYear, 0, txt("Annual report", "Informe anual") + ": $year", -1, -1,
                                     BackgroundPrefs.pause(p, newYear), t.cityTime)
                 }
             }

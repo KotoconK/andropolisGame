@@ -30,7 +30,7 @@ internal fun MainActivity.showHelp(onClose: () -> Unit) {
                         )
                         addView(
                             TextView(this@showHelp).apply {
-                                text = "How to play"
+                                text = txt("How to play", "Cómo jugar")
                                 setTextColor(0xFFEEF2F6.toInt())
                                 textSize = 18f
                                 typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -60,7 +60,7 @@ internal fun MainActivity.showHelp(onClose: () -> Unit) {
                     ).apply { weight = 1f }
                     setBackgroundColor(0xFF12161C.toInt())
                     settings.javaScriptEnabled = false
-                    loadUrl("file:///android_asset/manual/tips.html")
+                    loadTips()
                     webViewClient = object : WebViewClient() {
                         // The manual pages set no background: show them black-on-white. tips.html is dark.
                         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {

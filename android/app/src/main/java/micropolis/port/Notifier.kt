@@ -30,8 +30,8 @@ object Notifier {
                 description = g.desc
             })
         }
-        nm.createNotificationChannel(NotificationChannel(PAUSED_CHANNEL, "Paused city", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Reminder that a paused city does not grow while the app is closed."
+        nm.createNotificationChannel(NotificationChannel(PAUSED_CHANNEL, txt("Paused city", "Ciudad en pausa"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = txt("Reminder that a paused city does not grow while the app is closed.", "Recordatorio: una ciudad en pausa no crece con la app cerrada.")
         })
     }
 
@@ -70,8 +70,8 @@ object Notifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, PAUSED_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_city)
-            .setContentTitle("$cityName is paused")
-            .setContentText("It will not grow while you are away. Tap to open it.")
+            .setContentTitle("$cityName " + txt("is paused", "está en pausa"))
+            .setContentText(txt("It will not grow while you are away. Tap to open it.", "No crecerá mientras no estés. Toca para abrirla."))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)

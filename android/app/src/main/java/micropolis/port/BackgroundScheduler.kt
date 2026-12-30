@@ -137,8 +137,8 @@ object BackgroundScheduler {
     }
 
     private fun cityLine(p: SharedPreferences): String {
-        val name = p.getString("cityName", "Your city") ?: "Your city"
-        return "$name — tap to see it"
+        val name = p.getString("cityName", null) ?: txt("Your city", "Tu ciudad")
+        return "$name — " + txt("tap to see it", "toca para verla")
     }
 
     /** Append to the pending-messages file, newest 50 kept. Caller holds the lock. */

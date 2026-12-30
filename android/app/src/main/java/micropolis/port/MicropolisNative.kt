@@ -119,4 +119,11 @@ object MicropolisNative {
      * 3 EARTHQUAKE (a=strength), 4 LOSE, 5 WIN.
      */
     external fun pollEvent(handle: Long, out: IntArray): Boolean
+
+    /** Send the monster away. */
+    external fun repelMonster(handle: Long)
+
+    /** Scenario rules, 5 ints (see micropolis_c.h); the .cty file does not store them. */
+    external fun getScenario(handle: Long, dst: IntArray)
+    external fun setScenario(handle: Long, src: IntArray)
 }

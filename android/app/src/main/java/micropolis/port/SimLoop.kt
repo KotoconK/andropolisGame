@@ -19,8 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 // The sim-thread tick loop (30 fps), autosaves, engine events and the message log.
 // Extension functions on MainActivity; state lives in MainActivity.kt.
 
-internal val monthNames = arrayOf("Jan","Feb","Mar","Apr","May","Jun",
-                                   "Jul","Aug","Sep","Oct","Nov","Dec")
+internal val monthNames = arrayOf(txt("Jan", "ene"), txt("Feb", "feb"), txt("Mar", "mar"), txt("Apr", "abr"), txt("May", "may"), txt("Jun", "jun"), txt("Jul", "jul"), txt("Aug", "ago"), txt("Sep", "sep"), txt("Oct", "oct"), txt("Nov", "nov"), txt("Dec", "dic"))
 internal fun dateTextFor(year: Int, month: Int) = "${monthNames.getOrElse(month) { "?" }} $year"
 
 /** Sim thread: write a timestamped autosave of the current city into its subfolder under
@@ -76,7 +75,7 @@ internal fun MainActivity.loadMessageLog() {
     catch (e: Exception) { android.util.Log.w("Andropolis", "message log load failed", e) }
 }
 
-internal fun MainActivity.msgText(i: Int) = messageText.getOrElse(i) { "City update" }
+internal fun MainActivity.msgText(i: Int) = messageText.getOrElse(i) { txt("City update", "Novedad") }
 
 /** Icon for an engine message index (1..57) — shown in the toast and the feed. */
 internal fun MainActivity.msgIcon(i: Int): String = when (i) {
@@ -92,6 +91,7 @@ internal fun MainActivity.msgIcon(i: Int): String = when (i) {
 internal fun MainActivity.resetReportBaselines() {
     lastReportYear = -1; lastReportFunds = -1; lastReportApproval = -1; lastReportPop = -1
     yearRolledSinceLoad = false
+    emergencies.clear()
 }
 
 internal fun MainActivity.tickLoop() {
@@ -101,6 +101,7 @@ internal fun MainActivity.tickLoop() {
         if (now - lastAutosaveMs > 30_000L) {
             lastAutosaveMs = now
             MicropolisNative.saveCity(handle, autosavePath)
+            rememberScenario()
             ui.post { saveMessageLog() }
         }
         if (lastPublicAutosaveMs == 0L) lastPublicAutosaveMs = now
@@ -114,10 +115,12 @@ internal fun MainActivity.tickLoop() {
     val n = tickDebt.toInt(); tickDebt -= n
     repeat(n) { MicropolisNative.simTick(handle) }
     MicropolisNative.copyTiles(handle, buf)
-    val tilesCopy = buf.copyOf()
     val spriteBuf = IntArray(4 * 32)
     val nSprites = MicropolisNative.copySprites(handle, spriteBuf)
-    ui.post { mapView.update(tilesCopy); minimap.update(tilesCopy); mapView.updateSprites(spriteBuf, nSprites) }
+    if (cityReady && handle != 0L && n > 0) runEmergencies(n, spriteBuf, nSprites)
+    val shown = buf.copyOf()                     // after the fire trucks did their work
+    val vehicles = vehicleSnapshot()
+    ui.post { mapView.update(shown); minimap.update(shown); mapView.updateSprites(spriteBuf, nSprites); mapView.updateVehicles(vehicles) }
 
     // Refresh overlay when one is active
     if (currentOverlay != 0 && cityReady && handle != 0L) {
@@ -153,7 +156,7 @@ internal fun MainActivity.tickLoop() {
     if (lastReportPop < 0 && pop > 0) lastReportPop = pop
     // Only a real new year (+1). A different year means another city was loaded: no report.
     val yearRolled = lastReportYear != -1 && year == lastReportYear + 1
-    if (yearRolled) yearRolledSinceLoad = true
+    if (yearRolled) { yearRolledSinceLoad = true; payServiceUpkeep() }
     lastReportYear = year
     if (yearRolled) {
         // The year rolls in engine phase 0; its yearly evaluation runs in phase 9. Tick through
@@ -184,9 +187,9 @@ internal fun MainActivity.tickLoop() {
                 }
                 1 -> showZoneStatusDialog(ex, ey, a, b, c, d, e2, f) // Query result
                 2 -> { lastEventTile = Pair(ex, ey); if (autoGoto) autoJumpTo(ex, ey) } // AUTO_GOTO
-                3 -> showBanner("⛰  Earthquake! (strength $a)")
-                4 -> showBanner("💀  Your city has fallen.")
-                5 -> showBanner("🏆  You won!")
+                3 -> showBanner(txt("⛰  Earthquake! (strength $a)", "⛰  ¡Terremoto! (fuerza $a)"))
+                4 -> showBanner(txt("💀  Your city has fallen.", "💀  Tu ciudad ha caído."))
+                5 -> showBanner(txt("🏆  You won!", "🏆  ¡Has ganado!"))
                 6 -> sfx.engineSound(a) // SOUND
             }
         }

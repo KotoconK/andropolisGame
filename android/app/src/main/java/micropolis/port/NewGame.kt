@@ -11,14 +11,14 @@ package micropolis.port
 class ScenarioInfo(val id: Int, val name: String, val year: Int, val asset: String, val challenge: String)
 
 internal val SCENARIOS = listOf(
-    ScenarioInfo(1, "Dullsville",     1900, "scenario_dullsville.cty",     "Boredom. Turn a sleepy town into a big city in 30 years."),
-    ScenarioInfo(2, "San Francisco",  1906, "scenario_san_francisco.cty",  "Earthquake. Rebuild after the great quake in 5 years."),
-    ScenarioInfo(3, "Hamburg",        1944, "scenario_hamburg.cty",        "Fire bombs. Rebuild the city after the war in 5 years."),
-    ScenarioInfo(4, "Bern",           1965, "scenario_bern.cty",           "Traffic. End the traffic jams in 10 years."),
-    ScenarioInfo(5, "Tokyo",          1957, "scenario_tokyo.cty",          "Monster attack. Rebuild after the monster in 5 years."),
-    ScenarioInfo(6, "Detroit",        1972, "scenario_detroit.cty",        "Crime. Bring crime down and the city back in 10 years."),
-    ScenarioInfo(7, "Boston",         2010, "scenario_boston.cty",         "Nuclear meltdown. Rebuild after the meltdown in 5 years."),
-    ScenarioInfo(8, "Rio de Janeiro", 2047, "scenario_rio_de_janeiro.cty", "Floods. Keep the coastal city alive in 10 years."),
+    ScenarioInfo(1, "Dullsville",     1900, "scenario_dullsville.cty",     txt("Boredom. Turn a sleepy town into a big city in 30 years.", "Aburrimiento. Convierte un pueblo en una gran ciudad en 30 años.")),
+    ScenarioInfo(2, "San Francisco",  1906, "scenario_san_francisco.cty",  txt("Earthquake. Rebuild after the great quake in 5 years.", "Terremoto. Reconstruye en 5 años.")),
+    ScenarioInfo(3, "Hamburg",        1944, "scenario_hamburg.cty",        txt("Fire bombs. Rebuild the city after the war in 5 years.", "Bombardeos. Reconstruye tras la guerra en 5 años.")),
+    ScenarioInfo(4, "Bern",           1965, "scenario_bern.cty",           txt("Traffic. End the traffic jams in 10 years.", "Tráfico. Acaba con los atascos en 10 años.")),
+    ScenarioInfo(5, "Tokyo",          1957, "scenario_tokyo.cty",          txt("Monster attack. Rebuild after the monster in 5 years.", "Ataque de un monstruo. Reconstruye en 5 años.")),
+    ScenarioInfo(6, "Detroit",        1972, "scenario_detroit.cty",        txt("Crime. Bring crime down and the city back in 10 years.", "Delincuencia. Redúcela y recupera la ciudad en 10 años.")),
+    ScenarioInfo(7, "Boston",         2010, "scenario_boston.cty",         txt("Nuclear meltdown. Rebuild after the meltdown in 5 years.", "Fusión nuclear. Reconstruye en 5 años.")),
+    ScenarioInfo(8, "Rio de Janeiro", 2047, "scenario_rio_de_janeiro.cty", txt("Floods. Keep the coastal city alive in 10 years.", "Inundaciones. Mantén viva la ciudad costera 10 años.")),
 )
 
 /** Sample cities shipped with Micropolis: asset file names (without .cty), sorted. */
@@ -34,6 +34,7 @@ private fun MainActivity.stageAsset(asset: String): String {
 
 private fun MainActivity.adoptCity(name: String, onDone: () -> Unit) {
     cityName = name; prefs.edit().putString("cityName", name).apply(); toolbar.title = name
+    resetServiceLevels()
     resetHistoryAndMessages()         // undo/messages do not cross cities
     onDone()
 }
@@ -68,6 +69,7 @@ internal fun MainActivity.startScenario(sc: ScenarioInfo, onDone: () -> Unit) {
         MicropolisNative.loadScenario(handle, sc.id, path)
         resetReportBaselines()
         MicropolisNative.saveCity(handle, autosavePath)
+        rememberScenario(sc.name)
         cityReady = true
         ui.post { adoptCity(sc.name, onDone) }
     }

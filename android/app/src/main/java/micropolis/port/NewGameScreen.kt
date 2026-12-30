@@ -23,11 +23,11 @@ internal fun MainActivity.showNewGame(resume: () -> Unit) {
     pages.add(LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         val options = listOf(
-            Triple("Trees", arrayOf("None", "Some", "Lots"), intArrayOf(0, -1, 250)),
-            Triple("Lakes", arrayOf("None", "Some", "Lots"), intArrayOf(0, -1, 20)),
-            Triple("River", arrayOf("None", "Yes"), intArrayOf(0, -1)),
-            Triple("Island", arrayOf("Never", "Sometimes", "Always"), intArrayOf(0, -1, 1)),
-            Triple("Difficulty", arrayOf("Easy", "Medium", "Hard"), intArrayOf(0, 1, 2))
+            Triple(txt("Trees", "Árboles"), arrayOf(txt("None", "Nada"), txt("Some", "Algo"), txt("Lots", "Mucho")), intArrayOf(0, -1, 250)),
+            Triple(txt("Lakes", "Lagos"), arrayOf(txt("None", "Nada"), txt("Some", "Algo"), txt("Lots", "Mucho")), intArrayOf(0, -1, 20)),
+            Triple(txt("River", "Río"), arrayOf(txt("None", "No"), txt("Yes", "Sí")), intArrayOf(0, -1)),
+            Triple(txt("Island", "Isla"), arrayOf(txt("Never", "Nunca"), txt("Sometimes", "A veces"), txt("Always", "Siempre")), intArrayOf(0, -1, 1)),
+            Triple(txt("Difficulty", "Dificultad"), arrayOf(txt("Easy", "Fácil"), txt("Medium", "Media"), txt("Hard", "Difícil")), intArrayOf(0, 1, 2))
         )
         val treeGlyph = "🌲"
         val lakeGlyph = "💧"
@@ -84,7 +84,7 @@ internal fun MainActivity.showNewGame(resume: () -> Unit) {
 
         // Generate button
         val genBtn = com.google.android.material.button.MaterialButton(this@showNewGame).apply {
-            text = "Generate city"
+            text = txt("Generate city", "Crear ciudad")
             backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFF5A623.toInt())
             setTextColor(0xFF1A1207.toInt())
             layoutParams = LinearLayout.LayoutParams(
@@ -187,7 +187,7 @@ internal fun MainActivity.showNewGame(resume: () -> Unit) {
 
     // Title
     col.addView(TextView(this).apply {
-        text = "New game"
+        text = txt("New game", "Nueva partida")
         setTextColor(0xFFEEF2F6.toInt())
         textSize = 18f
         setTypeface(null, android.graphics.Typeface.BOLD)
@@ -200,7 +200,7 @@ internal fun MainActivity.showNewGame(resume: () -> Unit) {
         setPadding(0, 0, 0, dp(12))
     }
     val tabButtons = ArrayList<TextView>()
-    val tabTitles = listOf("New map", "Scenarios", "Cities")
+    val tabTitles = listOf(txt("New map", "Mapa nuevo"), txt("Scenarios", "Escenarios"), txt("Cities", "Ciudades"))
 
     tabTitles.forEachIndexed { index, title ->
         val btn = TextView(this@showNewGame).apply {

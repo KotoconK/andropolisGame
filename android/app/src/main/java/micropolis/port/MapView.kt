@@ -95,13 +95,42 @@ class MapView(context: Context) : View(context) {
      *  garbage pan values, so the tile is applied once onSizeChanged actually runs. */
     fun zoomToTile(tx: Int, ty: Int, minScale: Float = 3f) {
         if (width == 0 || height == 0) { pendingZoomTile = tx to ty; return }
-        if (!navLocked && scale < minScale) scale = minScale.coerceIn(1f, 8f)
+        if (scale < minScale) scale = minScale.coerceIn(1f, 8f)
         centerOnTile(tx, ty)
     }
 
     private var sprites = IntArray(0)          // [type, frame, left, top] * spriteCount
     private var spriteCount = 0
     private val spriteBitmaps = HashMap<String, Bitmap?>()   // asset name -> bitmap (null = missing)
+
+    private var vehicles = FloatArray(0)        // [kind, x, y, horizontal] per vehicle, in tiles
+    private val vehiclePaint = Paint()
+
+    fun updateVehicles(data: FloatArray) {
+        vehicles = data
+        invalidate()
+    }
+
+    private fun drawVehicles(canvas: Canvas) {
+        val t = tileSize
+        val blink = (System.currentTimeMillis() / 250) % 2 == 0L
+        var i = 0
+        while (i + 3 < vehicles.size) {
+            val fire = vehicles[i].toInt() == VEHICLE_FIRE
+            val cx = (vehicles[i + 1] + 0.5f) * t
+            val cy = (vehicles[i + 2] + 0.5f) * t
+            val flat = vehicles[i + 3] > 0f
+            val hw = if (flat) 0.55f * t else 0.32f * t
+            val hh = if (flat) 0.32f * t else 0.55f * t
+            vehiclePaint.color = 0xFF000000.toInt()
+            canvas.drawRect(cx - hw - t * 0.08f, cy - hh - t * 0.08f, cx + hw + t * 0.08f, cy + hh + t * 0.08f, vehiclePaint)
+            vehiclePaint.color = if (fire) 0xFFE53935.toInt() else 0xFF1E5BD8.toInt()
+            canvas.drawRect(cx - hw, cy - hh, cx + hw, cy + hh, vehiclePaint)
+            vehiclePaint.color = if (blink) 0xFFFFFFFF.toInt() else if (fire) 0xFFFFC107.toInt() else 0xFFFF1744.toInt()
+            canvas.drawRect(cx - 0.16f * t, cy - 0.16f * t, cx + 0.16f * t, cy + 0.16f * t, vehiclePaint)
+            i += 4
+        }
+    }
 
     /** Current view as [panX, panY, scale]. */
     fun saveView(): FloatArray = floatArrayOf(panX, panY, scale)
@@ -126,11 +155,12 @@ class MapView(context: Context) : View(context) {
     var tapOnlyTool = false                 // e.g. Query: act on a clean tap, never on drag/pinch
     var moveMode = false                    // no tool: one finger pans, nothing is built
     private var refocus = false             // a finger went up mid-pan: re-read the focus, don't jump
-    private var navLocked = false          // minimap-navigation mode: fixed zoom, no pinch/pan
+    private var navLocked = false          // minimap-navigation mode: starts at a fixed zoom, pinch still works
 
-    private val scaleDetector = ScaleGestureDetector(context, ScaleListener())
+    // Quick scale (double tap and drag) is off: it would zoom while building with quick taps.
+    private val scaleDetector = ScaleGestureDetector(context, ScaleListener()).apply { isQuickScaleEnabled = false }
 
-    /** Lock to a fixed zoom and disable pinch/two-finger pan (minimap navigation), or unlock. */
+    /** Minimap mode: jump to the preset zoom. Pinch and two-finger pan work in both modes. */
     fun setNavLocked(locked: Boolean, fixedScale: Float) {
         navLocked = locked
         if (locked) { scale = fixedScale; clampPan(); invalidate() }
@@ -164,7 +194,7 @@ class MapView(context: Context) : View(context) {
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (!navLocked) scaleDetector.onTouchEvent(event)
+        scaleDetector.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 onStrokeStart?.invoke()
@@ -190,9 +220,7 @@ class MapView(context: Context) : View(context) {
                     anchorY = tileYat(event.y)
                 }
             }
-            // A second finger always cancels the build stroke. In minimap-nav mode it
-            // then does nothing at all (the pan branch below is gated off), so two-finger
-            // touches never place objects.
+            // A second finger always cancels the build stroke, then pans and zooms.
             MotionEvent.ACTION_POINTER_DOWN -> {
                 built = false
                 panning = true
@@ -203,14 +231,14 @@ class MapView(context: Context) : View(context) {
                 invalidate()
                 lastFocusX = focusX(event)
                 lastFocusY = focusY(event)
-                if (!navLocked) onUserNavigate?.invoke()
+                onUserNavigate?.invoke()
             }
             MotionEvent.ACTION_POINTER_UP -> refocus = true
             MotionEvent.ACTION_MOVE -> {
                 if (refocus) {
                     lastFocusX = focusX(event); lastFocusY = focusY(event); refocus = false
-                } else if ((event.pointerCount >= 2 && !navLocked) || (moveMode && event.pointerCount == 1)) {
-                    // two fingers pan (not in minimap mode); Move pans with one finger in every mode
+                } else if (event.pointerCount >= 2 || (moveMode && event.pointerCount == 1)) {
+                    // two fingers pan; Move pans with one finger
                     if (moveMode && event.pointerCount == 1 && !panning) {
                         // one-finger pan starts after a small slop, so a tap stays a tap
                         if (kotlin.math.hypot(event.x - lastFocusX, event.y - lastFocusY) < 12f) return true
@@ -403,7 +431,8 @@ class MapView(context: Context) : View(context) {
             dstRect.set(left, top, left + bmp.width * px, top + bmp.height * px)
             canvas.drawBitmap(bmp, null, dstRect, paint)
         }
-        
+
+        drawVehicles(canvas)
         canvas.restore()
         
         // Draw ghost for place-on-lift tools

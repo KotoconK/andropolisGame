@@ -12,14 +12,14 @@ object BackgroundPrefs {
     /** Event groups: id (used in pref keys), title, description, default notify, default pause. */
     class Group(val id: String, val title: String, val desc: String, val notify: Boolean, val pause: Boolean)
     val GROUPS = listOf(
-        Group("disasters",  "Natural disasters", "Fire, flood, tornado, earthquake, monster.",                 true, true),
-        Group("accidents",  "Accidents",         "Plane, ship, train or helicopter crash; explosion; meltdown; riots.", true, true),
-        Group("newYear",    "New year",          "The annual report is ready.",                                 true, false),
-        Group("pollution",  "Pollution & crime", "Pollution or crime is very high.",                            true, false),
-        Group("traffic",    "Traffic",           "Traffic jams.",                                               true, false),
-        Group("power",      "Power",             "Blackouts or brownouts: build more power.",                   true, false),
-        Group("money",      "Money & jobs",      "Taxes too high, unemployment, or the city is broke.",         true, false),
-        Group("milestones", "Milestones",        "Your city reaches a new size: town, city, capital, …",       true, false),
+        Group("disasters",  txt("Natural disasters", "Desastres naturales"), txt("Fire, flood, tornado, earthquake, monster.", "Incendio, inundación, tornado, terremoto, monstruo."),                 true, true),
+        Group("accidents",  txt("Accidents", "Accidentes"),         txt("Plane, ship, train or helicopter crash; explosion; meltdown; riots.", "Accidente de avión, barco, tren o helicóptero; explosión; fusión; disturbios."), true, true),
+        Group("newYear",    txt("New year", "Año nuevo"),          txt("The annual report is ready.", "El informe anual está listo."),                                 true, false),
+        Group("pollution",  txt("Pollution & crime", "Polución y delitos"), txt("Pollution or crime is very high.", "La polución o la delincuencia son muy altas."),                            true, false),
+        Group("traffic",    txt("Traffic", "Tráfico"),           txt("Traffic jams.", "Atascos."),                                               true, false),
+        Group("power",      txt("Power", "Energía"),             txt("Blackouts or brownouts: build more power.", "Apagones: construye más centrales."),                   true, false),
+        Group("money",      txt("Money & jobs", "Dinero y empleo"),      txt("Taxes too high, unemployment, or the city is broke.", "Impuestos altos, paro o bancarrota."),         true, false),
+        Group("milestones", txt("Milestones", "Logros"),        txt("Your city reaches a new size: town, city, capital, …", "Tu ciudad sube de categoría: pueblo, ciudad, capital…"),       true, false),
     )
 
     fun notifyKey(g: Group) = "bgNotify_${g.id}"

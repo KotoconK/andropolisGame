@@ -37,6 +37,8 @@ internal fun MainActivity.resumeFromBackgroundPlay() {
         if (res?.paused == true && speed != 0) { lastRunSpeed = speed; speed = 0 }
         simSuspended = false
         if (res == null) return@post
+        restoreScenario()
+        emergencies.clear()
         MicropolisNative.saveCity(handle, autosavePath)
         val st = IntArray(10); MicropolisNative.getStats(handle, st)
         // Paused at a background event: the replay above may have crossed a new year, and
@@ -57,9 +59,9 @@ internal fun MainActivity.resumeFromBackgroundPlay() {
                 showBanner("⏸  ${res.title}")
             } else if (away > 0) {
                 val y = away / 12; val m = away % 12
-                val parts = listOfNotNull(if (y > 0) "$y year${if (y == 1) "" else "s"}" else null,
-                                          if (m > 0) "$m month${if (m == 1) "" else "s"}" else null)
-                showBanner("While you were away: ${parts.joinToString(", ")} passed")
+                val parts = listOfNotNull(if (y > 0) "$y " + if (y == 1) txt("year", "año") else txt("years", "años") else null,
+                                          if (m > 0) "$m " + if (m == 1) txt("month", "mes") else txt("months", "meses") else null)
+                showBanner(txt("While you were away", "Mientras no estabas") + ": ${parts.joinToString(", ")}")
             }
         }
     }
